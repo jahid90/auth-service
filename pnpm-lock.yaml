@@ -41,7 +41,7 @@ specifiers:
   mongoose: 6.13.15
   morgan: 1.10.0
   nodemon: 2.0.22
-  prettier: 2.8.7
+  prettier: 2.8.8
   supertest: 6.3.3
   ts-jest: 29.0.5
   ts-node: 10.9.1
@@ -95,7 +95,7 @@ devDependencies:
   jasmine: 4.6.0
   jest: 29.5.0_m54q5dse6x3xfnwbnypkikpaee
   nodemon: 2.0.22
-  prettier: 2.8.7
+  prettier: 2.8.8
   supertest: 6.3.3
   ts-jest: 29.0.5_doipufordlnvh5g4adbwayvyvy
   ts-node: 10.9.1_z3vu5dg2hu3jqyh3anri5tms2q
@@ -4393,8 +4393,8 @@ packages:
     engines: {node: '>= 0.8.0'}
     dev: true
 
-  /prettier/2.8.7:
-    resolution: {integrity: sha512-yPngTo3aXUUmyuTjeTUT75txrf+aMh9FiD7q9ZE/i6r0bPb22g4FsE6Y338PQX1bmfy08i9QQCB7/rcUAVntfw==}
+  /prettier/2.8.8:
+    resolution: {integrity: sha512-tdN8qQGvNjw4CHbY+XXk0JgCXn9QiF21a55rBe5LJAU+kDyC4WQn4+awm2Xfk2lQMk5fKup9XgzTZtGkjBdP9Q==}
     engines: {node: '>=10.13.0'}
     hasBin: true
     dev: true
