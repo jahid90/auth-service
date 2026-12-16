@@ -91,7 +91,7 @@
         "@types/mongoose": "5.11.97",
         "@types/morgan": "1.9.4",
         "@types/node": "18.15.10",
-        "@types/supertest": "2.0.12",
+        "@types/supertest": "2.0.16",
         "@types/uuid": "9.0.1",
         "@typescript-eslint/eslint-plugin": "5.57.0",
         "@typescript-eslint/parser": "5.57.0",
