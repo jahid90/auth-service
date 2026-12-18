@@ -9,7 +9,7 @@ specifiers:
   '@types/express-request-id': 1.4.3
   '@types/find': 0.2.1
   '@types/fs-extra': 11.0.1
-  '@types/jasmine': 4.3.1
+  '@types/jasmine': 4.6.6
   '@types/jest': 29.5.14
   '@types/jsonfile': 6.1.1
   '@types/jsonwebtoken': 9.0.1
@@ -77,7 +77,7 @@ devDependencies:
   '@types/express-request-id': 1.4.3
   '@types/find': 0.2.1
   '@types/fs-extra': 11.0.1
-  '@types/jasmine': 4.3.1
+  '@types/jasmine': 4.6.6
   '@types/jest': 29.5.14
   '@types/jsonfile': 6.1.1
   '@types/jsonwebtoken': 9.0.1
@@ -1899,8 +1899,8 @@ packages:
       '@types/istanbul-lib-report': 3.0.0
     dev: true
 
-  /@types/jasmine/4.3.1:
-    resolution: {integrity: sha512-Vu8l+UGcshYmV1VWwULgnV/2RDbBaO6i2Ptx7nd//oJPIZGhoI1YLST4VKagD2Pq/Bc2/7zvtvhM7F3p4SN7kQ==}
+  /@types/jasmine/4.6.6:
+    resolution: {integrity: sha512-A91MzB6bi8fA5gEK7FUQ+ukJ2rUFdOcWCYi5rwDKG3wLU1eJk7P13RxXf4bAXPgsIeBJCo8G5WFhF7l/6qBRSQ==}
     dev: true
 
   /@types/jest/29.5.14:
