@@ -58,7 +58,7 @@
     ],
     "dependencies": {
         "bcrypt": "5.1.1",
-        "command-line-args": "5.2.1",
+        "command-line-args": "6.0.2",
         "cookie-parser": "1.4.7",
         "dotenv": "16.6.1",
         "express": "4.22.3",
