@@ -24,7 +24,7 @@ specifiers:
   bcrypt: 5.1.1
   command-line-args: 5.2.1
   cookie-parser: 1.4.7
-  dotenv: 16.0.3
+  dotenv: 16.6.1
   eslint: 8.36.0
   express: 4.18.2
   express-async-errors: 3.1.1
@@ -54,7 +54,7 @@ dependencies:
   bcrypt: 5.1.1
   command-line-args: 5.2.1
   cookie-parser: 1.4.7
-  dotenv: 16.0.3
+  dotenv: 16.6.1
   express: 4.18.2
   express-async-errors: 3.1.1_express@4.18.2
   helmet: 6.2.0
@@ -2855,8 +2855,8 @@ packages:
       esutils: 2.0.3
     dev: true
 
-  /dotenv/16.0.3:
-    resolution: {integrity: sha512-7GO6HghkA5fYG9TYnNxi14/7K9f5occMlp3zXAuSxn7CKCxt9xbNWG7yF8hTCSUchlfWSe3uLmlPfigevRItzQ==}
+  /dotenv/16.6.1:
+    resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
     engines: {node: '>=12'}
     dev: false
 
