@@ -24,7 +24,7 @@ specifiers:
   bcrypt: 5.1.1
   command-line-args: 5.2.1
   cookie-parser: 1.4.7
-  dotenv: 16.6.1
+  dotenv: 18.0.10
   eslint: 8.57.1
   express: 4.22.3
   express-async-errors: 3.1.1
@@ -54,7 +54,7 @@ dependencies:
   bcrypt: 5.1.1
   command-line-args: 5.2.1
   cookie-parser: 1.4.7
-  dotenv: 16.6.1
+  dotenv: 18.0.10
   express: 4.22.3
   express-async-errors: 3.1.1_express@4.22.3
   helmet: 6.2.0
@@ -2889,9 +2889,10 @@ packages:
       esutils: 2.0.3
     dev: true
 
-  /dotenv/16.6.1:
-    resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
+  /dotenv/18.0.10:
+    resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
     engines: {node: '>=12'}
+    hasBin: true
     dev: false
 
   /dunder-proto/1.0.1:

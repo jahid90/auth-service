@@ -60,7 +60,7 @@
         "bcrypt": "5.1.1",
         "command-line-args": "5.2.1",
         "cookie-parser": "1.4.7",
-        "dotenv": "16.6.1",
+        "dotenv": "18.0.10",
         "express": "4.22.3",
         "express-async-errors": "3.1.1",
         "helmet": "6.2.0",
