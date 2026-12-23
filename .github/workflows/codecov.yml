@@ -10,7 +10,7 @@ jobs:
             - name: setup nodejs
               uses: actions/setup-node@v7
               with:
-                  node-version: 14.x
+                  node-version: 26.x
             - run: npm i -g pnpm@7
             - run: pnpm install
             - run: pnpm run coverage
