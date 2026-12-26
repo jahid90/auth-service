@@ -43,7 +43,7 @@ specifiers:
   nodemon: 3.1.14
   prettier: 3.10.3
   supertest: 7.3.2
-  ts-jest: 29.4.15
+  ts-jest: 29.4.16
   ts-node: 10.9.2
   tsconfig-paths: 4.2.0
   typescript: 4.9.5
@@ -97,7 +97,7 @@ devDependencies:
   nodemon: 3.1.14
   prettier: 3.10.3
   supertest: 7.3.2
-  ts-jest: 29.4.15_67xnt3v64q2pgz6kguni4h37hu
+  ts-jest: 29.4.16_67xnt3v64q2pgz6kguni4h37hu
   ts-node: 10.9.2_y72lacrvfi4amtkhflyoajkyha
   tsconfig-paths: 4.2.0
   typescript: 4.9.5
@@ -5409,8 +5409,8 @@ packages:
     resolution: {integrity: sha512-XrHUvV5HpdLmIj4uVMxHggLbFSZYIn7HEWsqePZcI50pco+MPqJ50wMGY794X7AOOhxOBAjbkqfAbEe/QMp2Lw==}
     dev: false
 
-  /ts-jest/29.4.15_67xnt3v64q2pgz6kguni4h37hu:
-    resolution: {integrity: sha512-s2qmEUYFRqbjz1wv0EmccNPVOb45HOFpFuhzQJLKShYVisuTbCFPIIAIV2EuK5rIxb4BejLDbH7dnBZfYjybUQ==}
+  /ts-jest/29.4.16_67xnt3v64q2pgz6kguni4h37hu:
+    resolution: {integrity: sha512-OM82MasLcfCN4M01q/rD2FbkWsRcgtJ3k+02XMCggAaSN6Mdv4Fz17T/ti3J8XMljoZBlxWQ8bUVNrDZDoCsWQ==}
     engines: {node: ^14.15.0 || ^16.10.0 || ^18.0.0 || >=20.0.0}
     hasBin: true
     peerDependencies:
