@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import logger from '../shared/logger';
 import { UserNotAuthorizedError, UserNotFoundError, UserNotLoggedInError } from '../errors/client-error';
+import ServerError from '../errors/server-error';
 import { Token } from '../models/Token';
 import { validateRefreshToken } from '../services/token';
 import User from '../models/User';
@@ -38,6 +39,11 @@ const middleware = () => {
 
                 next();
             } catch (err: any) {
+                if (err instanceof ServerError) {
+                    next(err);
+                    return;
+                }
+
                 const clientError = new UserNotAuthorizedError();
                 clientError.push(err.message as string);
 

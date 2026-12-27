@@ -3,39 +3,60 @@ import { Request } from 'express';
 
 import logger from '../shared/logger';
 import { BadAuthenticationTokenError, BadAuthorizationHeaderError } from '../errors/client-error';
+import ServerError from '../errors/server-error';
 import { Token } from '../models/Token';
 
-const {
-    ACCESS_TOKEN_SECRET = 'dev_a',
-    ACCESS_TOKEN_VALIDITY = '10m', // 10 mins by default
-    REFRESH_TOKEN_SECRET = 'dev_s',
-    REFRESH_TOKEN_VALIDITY = '7d', // 7 days by default
-} = process.env;
+const DEV_ACCESS_TOKEN_SECRET = 'dev_a';
+const DEV_REFRESH_TOKEN_SECRET = 'dev_s';
+
+const resolveSecret = (envName: 'ACCESS_TOKEN_SECRET' | 'REFRESH_TOKEN_SECRET', fallback: string): string => {
+    const configured = process.env[envName]?.trim();
+    if (configured) {
+        return configured;
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+        throw new ServerError(`${envName} must be set in production`);
+    }
+
+    return fallback;
+};
+
+export const assertTokenSecretsConfigured = (): void => {
+    resolveSecret('ACCESS_TOKEN_SECRET', DEV_ACCESS_TOKEN_SECRET);
+    resolveSecret('REFRESH_TOKEN_SECRET', DEV_REFRESH_TOKEN_SECRET);
+};
 
 export const generateAccessToken = (payload: Token): string => {
-    return jsonwebtoken.sign(payload, ACCESS_TOKEN_SECRET, { expiresIn: ACCESS_TOKEN_VALIDITY });
+    const secret = resolveSecret('ACCESS_TOKEN_SECRET', DEV_ACCESS_TOKEN_SECRET);
+    const validity = process.env.ACCESS_TOKEN_VALIDITY || '10m';
+    return jsonwebtoken.sign(payload, secret, { expiresIn: validity });
 };
 
 export const validateAccessToken = (token: string): string | Token => {
+    const secret = resolveSecret('ACCESS_TOKEN_SECRET', DEV_ACCESS_TOKEN_SECRET);
     try {
-        logger.debug(`Received acces token: ${token} for validation`);
-        return jsonwebtoken.verify(token, ACCESS_TOKEN_SECRET) as Token;
+        logger.debug('Validating access token');
+        return jsonwebtoken.verify(token, secret) as Token;
     } catch (err: any) {
-        logger.warn(`token: ${token}, err: ${err.message as string}`);
+        logger.warn(`Access token validation failed: ${err.message as string}`);
         throw new BadAuthenticationTokenError();
     }
 };
 
 export const generateRefreshToken = (payload: Token): string => {
-    return jsonwebtoken.sign(payload, REFRESH_TOKEN_SECRET, { expiresIn: REFRESH_TOKEN_VALIDITY });
+    const secret = resolveSecret('REFRESH_TOKEN_SECRET', DEV_REFRESH_TOKEN_SECRET);
+    const validity = process.env.REFRESH_TOKEN_VALIDITY || '7d';
+    return jsonwebtoken.sign(payload, secret, { expiresIn: validity });
 };
 
 export const validateRefreshToken = (token: string): string | Token => {
+    const secret = resolveSecret('REFRESH_TOKEN_SECRET', DEV_REFRESH_TOKEN_SECRET);
     try {
-        logger.debug(`Received refresh token: ${token} for validation`);
-        return jsonwebtoken.verify(token, REFRESH_TOKEN_SECRET) as Token;
+        logger.debug('Validating refresh token');
+        return jsonwebtoken.verify(token, secret) as Token;
     } catch (err: any) {
-        logger.warn(`token: ${token}, err: ${err.message as string}`);
+        logger.warn(`Refresh token validation failed: ${err.message as string}`);
         // domain shouldn't know about how it is being used!
         // Also, not sent as a header, but as a cookie!
         throw new BadAuthorizationHeaderError();
