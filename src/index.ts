@@ -1,6 +1,7 @@
 import './pre-start'; // Must be the first import
 
 import app from './server';
+import { assertTokenSecretsConfigured } from './services/token';
 
 import mongoose from 'mongoose';
 
@@ -14,6 +15,8 @@ const {
 } = process.env;
 
 const startUp = async () => {
+    assertTokenSecretsConfigured();
+
     await mongoose.connect(`mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}`);
 
     console.info('Connected to mongo db');

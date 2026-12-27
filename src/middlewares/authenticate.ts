@@ -6,6 +6,7 @@ import {
     UserNotFoundError,
     UserNotLoggedInError,
 } from '../errors/client-error';
+import ServerError from '../errors/server-error';
 import logger from '../shared/logger';
 import tokenService from '../services/token';
 import User from '../models/User';
@@ -57,6 +58,11 @@ const middleware = () => {
                 next();
             } catch (err: any) {
                 logger.error(err.message);
+
+                if (err instanceof ServerError) {
+                    next(err);
+                    return;
+                }
 
                 const clientError = new UserNotLoggedInError();
                 clientError.push(err.message as string);
