@@ -7,26 +7,31 @@ import winston from 'winston';
 import childProcess from 'child_process';
 
 // Setup logger
-const logger = winston.createLogger({
+export const logger = winston.createLogger({
     transports: [
         new winston.transports.Console()
     ]
 });
 
-(async () => {
+export async function build(): Promise<void> {
+    // Remove current build
+    await remove('./dist/');
+    // Copy production env file
+    await copy('./src/pre-start/env/production.env', './dist/src/pre-start/env/production.env');
+    // Copy back-end files
+    await exec('tsc --build tsconfig.prod.json', './');
+}
+
+export async function main(): Promise<void> {
     try {
-        // Remove current build
-        await remove('./dist/');
-        // Copy production env file
-        await copy('./src/pre-start/env/production.env', './dist/src/pre-start/env/production.env');
-        // Copy back-end files
-        await exec('tsc --build tsconfig.prod.json', './');
+        await build();
     } catch (err) {
         logger.error(err);
+        process.exitCode = 1;
     }
-})();
+}
 
-function remove(loc: string): Promise<void> {
+export function remove(loc: string): Promise<void> {
     return new Promise((res, rej) => {
         return fs.remove(loc, (err) => {
             return !!err ? rej(err) : res();
@@ -34,7 +39,7 @@ function remove(loc: string): Promise<void> {
     });
 }
 
-function copy(src: string, dest: string): Promise<void> {
+export function copy(src: string, dest: string): Promise<void> {
     return new Promise((res, rej) => {
         return fs.copy(src, dest, (err) => {
             return !!err ? rej(err) : res();
@@ -42,7 +47,7 @@ function copy(src: string, dest: string): Promise<void> {
     });
 }
 
-function exec(cmd: string, loc: string): Promise<void> {
+export function exec(cmd: string, loc: string): Promise<void> {
     return new Promise((res, rej) => {
         return childProcess.exec(cmd, { cwd: loc }, (err, stdout, stderr) => {
             if (!!stdout) {
@@ -54,4 +59,8 @@ function exec(cmd: string, loc: string): Promise<void> {
             return !!err ? rej(err) : res();
         });
     });
+}
+
+if (require.main === module) {
+    void main();
 }
