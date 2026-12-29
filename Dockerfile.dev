@@ -1,5 +1,19 @@
-FROM registry.jahiduls.mint/node:16-alpine as production
+FROM docker.io/library/node:22-alpine AS development
+
+ENV NODE_ENV=development
 
 WORKDIR /app
 
-CMD ["yarn", "run", "start:dev"]
+RUN npm install -g pnpm@7 && npm cache clean --force \
+    && chown node:node /app
+
+USER node
+
+COPY --chown=node:node package.json pnpm-lock.yaml .npmrc ./
+RUN pnpm install --frozen-lockfile
+
+COPY --chown=node:node . ./
+
+EXPOSE 3000
+
+CMD ["pnpm", "run", "start:dev"]
