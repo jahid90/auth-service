@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 
-import {
+import ClientError, {
     BadAuthorizationHeaderError,
     MissingAuthorizationHeaderError,
     UserNotFoundError,
@@ -23,12 +23,12 @@ const extractToken = (req: Request): string => {
     const authHeader = req.headers.authorization as string;
 
     if (!authHeader.startsWith('Bearer ')) {
-        logger.warn(`Request authorization header is invalid: ${authHeader}`);
+        logger.warn('Request authorization header is invalid');
         throw new BadAuthorizationHeaderError();
     }
 
     // Return the parsed token
-    return authHeader.split('Bearer ')[1];
+    return authHeader.slice('Bearer '.length);
 };
 
 const validateToken = (token: string): string | Token => {
@@ -56,17 +56,23 @@ const middleware = () => {
                 logger.debug(`Request is authenticated for user: ${payload.username}`);
 
                 next();
-            } catch (err: any) {
-                logger.error(err.message);
-
+            } catch (err: unknown) {
                 if (err instanceof ServerError) {
+                    logger.error(err.message);
                     next(err);
                     return;
                 }
 
-                const clientError = new UserNotLoggedInError();
-                clientError.push(err.message as string);
-                next(clientError);
+                if (err instanceof ClientError) {
+                    logger.warn(err.message);
+                    const clientError = new UserNotLoggedInError();
+                    clientError.push(err.message);
+                    next(clientError);
+                    return;
+                }
+
+                logger.error(err);
+                next(new ServerError());
             }
         })();
     };

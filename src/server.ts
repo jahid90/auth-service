@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import express, { NextFunction, Request, RequestHandler, Response } from 'express';
 import 'express-async-errors';
 import helmet from 'helmet';
+import { StatusCodes } from 'http-status-codes';
 import morgan from 'morgan';
 
 import BaseRouter from './routes';
@@ -40,26 +41,74 @@ export type ExtendedError = (ClientError | ServerError) & {
     requestId?: string
 }
 
-// Logger adds metadata to the passed in object before logging
-const sanitize = (err: ExtendedError) =>  {
-    err.level && delete err.level;
-    err.requestId && delete err.requestId
-    err.timestamp && delete err.timestamp
+const isMalformedJsonError = (err: unknown): boolean => {
+    if (!(err instanceof SyntaxError)) {
+        return false;
+    }
 
-    return err;
-}
+    const syntaxErr = err as SyntaxError & { status?: number; type?: string };
+    return syntaxErr.type === 'entity.parse.failed' || syntaxErr.status === StatusCodes.BAD_REQUEST;
+};
+
+// Build an allowlisted error payload so logger metadata, stack traces, and secrets never leak
+const sanitizeClientError = (err: ClientError) => {
+    const payload: {
+        message: string;
+        status: number;
+        code?: number;
+        data?: Array<string>;
+    } = {
+        message: err.message,
+        status: err.status,
+    };
+
+    if (err.code !== undefined) {
+        payload.code = err.code;
+    }
+
+    if (err.data !== undefined) {
+        payload.data = err.data;
+    }
+
+    return payload;
+};
 
 // Print API errors
 app.use(
     (
-        err: ClientError | ServerError,
+        err: unknown,
         _req: Request,
         res: Response,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         _next: NextFunction
     ) => {
+        if (isMalformedJsonError(err)) {
+            logger.warn('Malformed JSON request body');
+            return res.status(StatusCodes.BAD_REQUEST).json({
+                error: {
+                    message: 'Bad Input',
+                    status: StatusCodes.BAD_REQUEST,
+                },
+            });
+        }
+
         logger.error(err);
-        return res.status(err.status).send({ error: sanitize(err) });
+
+        if (err instanceof ClientError) {
+            return res.status(err.status).json({ error: sanitizeClientError(err) });
+        }
+
+        const status =
+            err instanceof ServerError && err.status >= 500 && err.status < 600
+                ? err.status
+                : StatusCodes.INTERNAL_SERVER_ERROR;
+
+        return res.status(status).json({
+            error: {
+                message: 'Internal Server Error',
+                status,
+            },
+        });
     }
 );
 

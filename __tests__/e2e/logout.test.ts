@@ -141,4 +141,77 @@ describe('Test /logout', () => {
             }
         });
     });
+
+    it('should clear refresh token cookie with matching flags on logout', async () => {
+        jwt.verify = jest.fn().mockReturnValue({ username: 'foo', email: 'foo', iat: 1, exp: 2 });
+        User.findOne = jest.fn().mockResolvedValue({ ...SAMPLE_USER, save: jest.fn() });
+
+        const res = await request(app).delete(LOGOUT_ROUTE).set('Authorization', 'Bearer valid-token').send();
+        expect(res.status).toBe(204);
+        const cookies = res.headers['set-cookie'] as unknown as string[];
+        expect(cookies).toBeDefined();
+        expect(cookies[0]).toContain('token=;');
+        expect(cookies[0]).toContain('Path=/renew');
+        expect(cookies[0]).toContain('HttpOnly');
+        expect(cookies[0]).toContain('SameSite=Strict');
+        expect(cookies[0]).not.toContain('Secure');
+
+        const originalEnv = process.env;
+        process.env = {
+            ...originalEnv,
+            NODE_ENV: 'production',
+            ACCESS_TOKEN_SECRET: 'prod-access-secret',
+            REFRESH_TOKEN_SECRET: 'prod-refresh-secret',
+        };
+        try {
+            const prodRes = await request(app).delete(LOGOUT_ROUTE).set('Authorization', 'Bearer valid-token').send();
+            expect(prodRes.status).toBe(204);
+            const prodCookies = prodRes.headers['set-cookie'] as unknown as string[];
+            expect(prodCookies).toBeDefined();
+            expect(prodCookies[0]).toContain('token=;');
+            expect(prodCookies[0]).toContain('Path=/renew');
+            expect(prodCookies[0]).toContain('HttpOnly');
+            expect(prodCookies[0]).toContain('SameSite=Strict');
+            expect(prodCookies[0]).toContain('Secure');
+        } finally {
+            process.env = originalEnv;
+        }
+    });
+
+    it('should never log invalid Authorization headers', async () => {
+        const rawHeader = 'Basic raw-secret-creds';
+        (logger.debug as jest.Mock).mockClear();
+        (logger.info as jest.Mock).mockClear();
+        (logger.warn as jest.Mock).mockClear();
+        (logger.error as jest.Mock).mockClear();
+
+        const res = await request(app).delete(LOGOUT_ROUTE).set('Authorization', rawHeader).send();
+
+        expect(res.status).toBe(401);
+        const allLogs = [
+            ...(logger.debug as jest.Mock).mock.calls,
+            ...(logger.info as jest.Mock).mock.calls,
+            ...(logger.warn as jest.Mock).mock.calls,
+            ...(logger.error as jest.Mock).mock.calls,
+        ];
+        for (const call of allLogs) {
+            expect(JSON.stringify(call)).not.toContain(rawHeader);
+        }
+    });
+
+    it('should return generic 500 when authenticate hits an unexpected DB error', async () => {
+        jwt.verify = jest.fn().mockReturnValue({ username: 'foo', email: 'foo', iat: 1, exp: 2 });
+        User.findOne = jest.fn().mockRejectedValueOnce(new Error('db-secret-failure'));
+
+        const res = await request(app).delete(LOGOUT_ROUTE).set('Authorization', 'Bearer valid-token').send();
+
+        expect(res.status).toBe(500);
+        expect(res.body).toEqual({
+            error: {
+                status: 500,
+                message: 'Internal Server Error',
+            },
+        });
+        expect(res.text).not.toContain('db-secret-failure');
+    });
 });

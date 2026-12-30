@@ -1,6 +1,10 @@
 import { NextFunction, Request, Response } from 'express';
 import logger from '../shared/logger';
-import { UserNotAuthorizedError, UserNotFoundError, UserNotLoggedInError } from '../errors/client-error';
+import ClientError, {
+    UserNotAuthorizedError,
+    UserNotFoundError,
+    UserNotLoggedInError,
+} from '../errors/client-error';
 import ServerError from '../errors/server-error';
 import { Token } from '../models/Token';
 import { validateRefreshToken } from '../services/token';
@@ -10,12 +14,10 @@ const middleware = () => {
     return (req: Request, res: Response, next: NextFunction) => {
         (async () => {
             try {
-                logger.warn(`Cookies: ${JSON.stringify(req.cookies)}`);
-
-                const refreshToken = req.cookies.token;
+                const refreshToken = req.cookies?.token as string | undefined;
                 const payload = validateRefreshToken(refreshToken as string) as Token;
 
-                logger.debug(`Token payload: ${JSON.stringify(payload)}`);
+                logger.debug(`Refresh token validated for user: ${payload.username}`);
 
                 const user = await User.findOneByUsername(payload.username);
 
@@ -26,28 +28,31 @@ const middleware = () => {
                     throw error;
                 }
 
-                if (user) {
-                    // Ensure token version matches with that in db
-                    if (payload.tokenVersion !== user.tokenVersion) {
-                        const error = new UserNotLoggedInError();
-                        error.code = 4001;
-                        throw error;
-                    }
+                // Ensure token version matches with that in db
+                if (payload.tokenVersion !== user.tokenVersion) {
+                    const error = new UserNotLoggedInError();
+                    error.code = 4001;
+                    throw error;
                 }
 
                 req.user = user;
 
                 next();
-            } catch (err: any) {
+            } catch (err: unknown) {
                 if (err instanceof ServerError) {
                     next(err);
                     return;
                 }
 
-                const clientError = new UserNotAuthorizedError();
-                clientError.push(err.message as string);
+                if (err instanceof ClientError) {
+                    const clientError = new UserNotAuthorizedError();
+                    clientError.push(err.message);
+                    next(clientError);
+                    return;
+                }
 
-                next(clientError);
+                logger.error(err);
+                next(new ServerError());
             }
         })();
     };

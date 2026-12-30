@@ -5,22 +5,23 @@ import { UserDocument } from '../models/User';
 
 const middleware = (requiredRoles: string[]) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    return (req: Request, res: Response, next: NextFunction) => {
+    return (req: Request, _res: Response, next: NextFunction) => {
+        const user: UserDocument | undefined = req.user;
+        if (!user || !Array.isArray(user.roles)) {
+            next(new UserNotAuthorizedError());
+            return;
+        }
 
-        const user: UserDocument = req.user;
-        const roles = user.roles;
-
-        requiredRoles.forEach(r => {
-            if (roles.indexOf(r) === -1) {
-                const error = new UserNotAuthorizedError();
-                error.push(`user is missing a required role: [${r}]`);
-
-                next(error);
-            }
-        });
+        const missingRoles = requiredRoles.filter((r) => user.roles.indexOf(r) === -1);
+        if (missingRoles.length > 0) {
+            const error = new UserNotAuthorizedError();
+            missingRoles.forEach((r) => error.push(`user is missing a required role: [${r}]`));
+            next(error);
+            return;
+        }
 
         next();
-    }
-}
+    };
+};
 
 export default middleware;
