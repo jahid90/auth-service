@@ -130,5 +130,85 @@ describe('Test /login', () => {
 
         expect(res.status).toBe(200);
         expect(res.body).toEqual({ accessToken: 'jwt token' });
+
+        const cookies = res.headers['set-cookie'] as unknown as string[];
+        expect(cookies).toBeDefined();
+        expect(cookies[0]).toContain('token=jwt%20token');
+        expect(cookies[0]).toContain('HttpOnly');
+        expect(cookies[0]).toContain('SameSite=Strict');
+        expect(cookies[0]).toContain('Path=/renew');
+        expect(cookies[0]).not.toContain('Secure');
+    });
+
+    it('should set Secure flag on refresh cookie in production', async () => {
+        const originalEnv = process.env;
+        process.env = {
+            ...originalEnv,
+            NODE_ENV: 'production',
+            ACCESS_TOKEN_SECRET: 'prod-access-secret',
+            REFRESH_TOKEN_SECRET: 'prod-refresh-secret',
+        };
+        try {
+            User.findOne = jest.fn().mockResolvedValue(SAMPLE_USER);
+
+            const res = await request(app).post(LOGIN_ROUTE).send({
+                username: 'user',
+                password: 'password',
+            });
+
+            expect(res.status).toBe(200);
+            const cookies = res.headers['set-cookie'] as unknown as string[];
+            expect(cookies).toBeDefined();
+            expect(cookies[0]).toContain('HttpOnly');
+            expect(cookies[0]).toContain('SameSite=Strict');
+            expect(cookies[0]).toContain('Path=/renew');
+            expect(cookies[0]).toContain('Secure');
+        } finally {
+            process.env = originalEnv;
+        }
+    });
+
+    it('should return generic 500 when saving refresh token fails', async () => {
+        const secretDbErr = 'mongodb://user:supersecret@db:27017 write failed';
+        User.findOne = jest.fn().mockResolvedValue({
+            ...SAMPLE_USER,
+            save: jest.fn().mockRejectedValueOnce(new Error(secretDbErr)),
+        });
+
+        const res = await request(app).post(LOGIN_ROUTE).send({
+            username: 'user',
+            password: 'password',
+        });
+
+        expect(res.status).toBe(500);
+        expect(res.body).toEqual({
+            error: {
+                status: 500,
+                message: 'Internal Server Error',
+            },
+        });
+        expect(res.text).not.toContain('supersecret');
+        expect(res.text).not.toContain('mongodb://');
+        expect(res.text).not.toContain('at ');
+    });
+
+    it('should return generic 500 when User.findOne fails', async () => {
+        const secretDbErr = 'mongodb://user:supersecret@db:27017 unreachable';
+        User.findOne = jest.fn().mockRejectedValueOnce(new Error(secretDbErr));
+
+        const res = await request(app).post(LOGIN_ROUTE).send({
+            username: 'user',
+            password: 'password',
+        });
+
+        expect(res.status).toBe(500);
+        expect(res.body).toEqual({
+            error: {
+                status: 500,
+                message: 'Internal Server Error',
+            },
+        });
+        expect(res.text).not.toContain('supersecret');
+        expect(res.text).not.toContain('mongodb://');
     });
 });

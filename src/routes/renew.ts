@@ -19,12 +19,15 @@ const router: Router = Router();
 // might be due to an expired token and the middleware will never let it through.
 // We check only the refresh token to issue a new access token.
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-router.post('/', validateRefreshToken(), (req: Request, res: Response, _next: NextFunction): void => {
+router.post('/', validateRefreshToken(), (req: Request, res: Response, next: NextFunction): void => {
     (async () => {
-        const accessToken = await service.renew(req);
+        try {
+            const accessToken = await service.renew(req);
 
-        res.status(StatusCodes.CREATED).send({ accessToken });
+            res.status(StatusCodes.CREATED).send({ accessToken });
+        } catch (err) {
+            next(err);
+        }
     })();
 });
 

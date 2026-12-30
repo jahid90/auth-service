@@ -66,7 +66,7 @@ const login = async (req: LoginRequest): Promise<LoginResponse> => {
 
     // Save the refresh token in the db
     user.token = refreshToken;
-    user.save();
+    await user.save();
 
     // Return a response shape
     return {
