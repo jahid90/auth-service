@@ -7,6 +7,11 @@
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
+    },
+    {
+      "description": "Pin Node.js and @types/node to <=22 LTS matching CI and Dockerfile",
+      "matchPackageNames": ["node", "docker.io/library/node", "@types/node"],
+      "allowedVersions": "<23"
     }
   ]
 }

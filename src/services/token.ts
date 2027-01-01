@@ -29,7 +29,7 @@ export const assertTokenSecretsConfigured = (): void => {
 
 export const generateAccessToken = (payload: Token): string => {
     const secret = resolveSecret('ACCESS_TOKEN_SECRET', DEV_ACCESS_TOKEN_SECRET);
-    const validity = process.env.ACCESS_TOKEN_VALIDITY || '10m';
+    const validity = (process.env.ACCESS_TOKEN_VALIDITY || '10m') as jsonwebtoken.SignOptions['expiresIn'];
     return jsonwebtoken.sign(payload, secret, { expiresIn: validity });
 };
 
@@ -46,7 +46,7 @@ export const validateAccessToken = (token: string): string | Token => {
 
 export const generateRefreshToken = (payload: Token): string => {
     const secret = resolveSecret('REFRESH_TOKEN_SECRET', DEV_REFRESH_TOKEN_SECRET);
-    const validity = process.env.REFRESH_TOKEN_VALIDITY || '7d';
+    const validity = (process.env.REFRESH_TOKEN_VALIDITY || '7d') as jsonwebtoken.SignOptions['expiresIn'];
     return jsonwebtoken.sign(payload, secret, { expiresIn: validity });
 };
 
